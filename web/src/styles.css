@@ -213,7 +213,8 @@ table.grid tbody tr:hover td { background: #fafbfc; }
 .subtabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
 .subtab { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; text-decoration: none; color: var(--ink); }
 .subtab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-table.grid.pay td.nm { padding: 6px 10px; min-width: 170px; }
+table.grid td.nm { padding: 6px 10px; }
+table.grid.pay td.nm { min-width: 170px; }
 table.grid.pay { width: 100%; }
 table.grid.pay td.num { min-width: 90px; }
 table.grid.pay td.nw { padding: 4px 10px; }
@@ -306,3 +307,20 @@ table.fees tr.tot td { font-weight: 700; font-size: 1.09em; background: #f2f2f2;
   body.print-doc > *:not(#print-area) { display: none !important; }
   body.print-doc #print-area { display: block; }
 }
+
+/* ---------- setup, lock ---------- */
+.logo-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 400; }
+.logo-prev { width: 64px; height: 64px; border: 1px dashed var(--line); border-radius: 8px; display: grid; place-items: center; font-size: 11px; color: var(--muted); overflow: hidden; background: #fff; }
+.logo-prev img { max-width: 100%; max-height: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--accent-2); border-radius: 99px; padding: 4px 6px 4px 12px; }
+.month-chips { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.month-chips label { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; }
+.form-grid.two-col { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.field textarea { font-weight: 400; border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; width: 100%; resize: vertical; }
+.lock-bg { position: fixed; inset: 0; background: rgba(20, 33, 61, .92); display: grid; place-items: center; z-index: 100; padding: 16px; }
+.pin-form { align-items: stretch; text-align: center; }
+.pin-in { font-size: 26px; letter-spacing: 10px; text-align: center; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.err { color: var(--danger); }
+.lock-hint { position: absolute; top: 64px; right: 24px; background: #fff; color: var(--ink); padding: 8px 12px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.2); font-size: 13px; cursor: pointer; z-index: 20; }
+.table-scroll { overflow-x: auto; }

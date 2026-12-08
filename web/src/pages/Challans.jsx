@@ -3,11 +3,11 @@ import { Link } from "react-router-dom";
 import { getDoc, getDocsByIds, listDocs, logAction, saveDocs, updateSettings } from "../lib/docs.js";
 import { makeFeeCalc } from "../lib/fees.js";
 import {
-  MONTHS, byClass, classesOf, fmt, fmtDate, hasVal, inWords, isActive, isISODate, num, rc, rollSort, skey, today, uid, withDefaults
+  byClass, classesOf, fmt, fmtDate, hasVal, inWords, isActive, num, rc, rollSort, skey, today, uid, withDefaults
 } from "../lib/school.js";
 import { L } from "../lib/labels.jsx";
 import { PageSize } from "../components/Print.jsx";
-import { Alert, ErrorBox, Field, Loading, Modal, useAsync } from "../components/ui.jsx";
+import { Alert, ErrorBox, Loading, useAsync } from "../components/ui.jsx";
 
 async function loadAll() {
   const [rows, settings, feeCols, calendar, concessions, structure, logo, plans, records] = await Promise.all([
@@ -48,7 +48,6 @@ export default function Challans() {
 function ChallanScreen({ data, reload }) {
   const [S, setS] = useState(data.settings);
   const [scope, setScope] = useState("all");
-  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
@@ -160,7 +159,7 @@ function ChallanScreen({ data, reload }) {
       <div className="no-print">
         <div className="page-head">
           <div><h1>Challans</h1><p className="muted">Fee month: <b>{month}</b> · Due {fmtDate(S.dueDate)}</p></div>
-          <button className="btn" onClick={() => setEditing(true)}>Challan settings</button>
+          <Link className="btn" to="/setup">Challan settings</Link>
         </div>
         <Alert onClose={() => setErr("")}>{err}</Alert>
         <Alert kind="success" onClose={() => setMsg("")}>{msg} {msg && <Link to="/fees">Open Fees</Link>}</Alert>
@@ -206,7 +205,6 @@ function ChallanScreen({ data, reload }) {
         </div>
       )}
 
-      {editing && <SettingsModal S={S} onClose={() => setEditing(false)} onSaved={next => { setS(next); setEditing(false); setMsg("Challan settings saved."); }} />}
     </>
   );
 }
@@ -271,76 +269,5 @@ function Copy({ cut, r, no, copyName, S, logo, lines, total, credit }) {
         <div className="sign"><div><L en="Depositor" both={both} /></div><div><L en="Cashier / Bank Stamp" both={both} /></div></div>
       </div>
     </>
-  );
-}
-
-/* ---------- the settings printed on challans (same fields as the original's Setup) ---------- */
-const FIELDS = ["schoolName", "address", "phone", "bankName", "branch", "accTitle", "accNo", "feeMonth", "issueDate", "dueDate", "fineMode", "lateFine", "fineCap", "startNo", "currency", "printLang", "copies", "notes", "showZero", "showConcession"];
-function SettingsModal({ S, onClose, onSaved }) {
-  const [f, setF] = useState(() => Object.fromEntries(FIELDS.map(k => [k, S[k] ?? ""])));
-  const [errors, setErrors] = useState({});
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-  const set = k => e => { const v = e.target.type === "checkbox" ? e.target.checked : e.target.value; setF(o => ({ ...o, [k]: v })); setErrors(o => ({ ...o, [k]: "" })); };
-
-  async function submit(e) {
-    e.preventDefault();
-    const er = {}, t = String(f.feeMonth).toLowerCase();
-    if (!f.schoolName.trim()) er.schoolName = "Please enter the school name.";
-    if (!MONTHS.some(m => t.includes(m.toLowerCase()) || t.includes(m.slice(0, 3).toLowerCase()))) er.feeMonth = "Write the month like: December 2026";
-    if (!isISODate(f.issueDate)) er.issueDate = "Choose the issue date.";
-    if (!isISODate(f.dueDate)) er.dueDate = "Choose the due date.";
-    else if (isISODate(f.issueDate) && f.dueDate < f.issueDate) er.dueDate = "The due date cannot be before the issue date.";
-    ["lateFine", "fineCap"].forEach(k => { if (hasVal(f[k]) && (Number.isNaN(Number(f[k])) || num(f[k]) < 0)) er[k] = "Enter an amount (0 or more)."; });
-    if (!/^\d+$/.test(String(f.startNo).trim())) er.startNo = "Enter a whole number, e.g. 1001.";
-    if (String(f.copies).split(",").filter(s => s.trim()).length > 3) er.copies = "At most 3 copies fit on one page.";
-    setErrors(er); setErr("");
-    if (Object.keys(er).length) return;
-    setBusy(true);
-    try {
-      const change = { ...f, feeMonth: f.feeMonth.trim(), startNo: String(f.startNo).trim() };
-      const next = await updateSettings(() => change);
-      await logAction("Challan settings changed", `Fee month ${change.feeMonth}, due ${fmtDate(change.dueDate)}`);
-      onSaved(withDefaults(next));
-    } catch (e2) { setErr(e2.message); setBusy(false); }
-  }
-
-  const fld = (k, label, { wide, as, ...props } = {}, hint) => (
-    <Field label={label} error={errors[k]} hint={hint} wide={wide}>
-      {as === "textarea" ? <textarea rows={3} value={f[k]} onChange={set(k)} /> : <input value={f[k]} onChange={set(k)} {...props} />}
-    </Field>
-  );
-  return (
-    <Modal title="Challan settings" onClose={onClose}>
-      <Alert onClose={() => setErr("")}>{err}</Alert>
-      <form className="form-grid" onSubmit={submit} noValidate>
-        <h3 className="wide sec">This challan run</h3>
-        {fld("feeMonth", "Fee month", { placeholder: "e.g. December 2026" })}
-        {fld("issueDate", "Issue date", { type: "date" })}
-        {fld("dueDate", "Due date", { type: "date" })}
-        <Field label="Late fine after due date"><select value={f.fineMode} onChange={set("fineMode")}><option value="fixed">Fixed amount</option><option value="daily">Per day late</option></select></Field>
-        {fld("lateFine", "Fine amount", { inputMode: "decimal" }, "0 = no fine")}
-        {fld("fineCap", "Maximum fine (per-day)", { inputMode: "decimal", placeholder: "No maximum" })}
-        {fld("startNo", "Starting challan number", { inputMode: "numeric" }, "For students whose Challan No is blank.")}
-        {fld("currency", "Currency label")}
-        <Field label="Printout language"><select value={f.printLang} onChange={set("printLang")}><option value="en">English</option><option value="both">English + Urdu labels</option></select></Field>
-        {fld("copies", "Copies on each page (comma separated, up to 3)", { wide: true })}
-        {fld("notes", "Notes printed on the challan", { as: "textarea", wide: true })}
-        <label className="check wide"><input type="checkbox" checked={!!f.showZero} onChange={set("showZero")} /> Show fee items with zero or blank amount</label>
-        <label className="check wide"><input type="checkbox" checked={!!f.showConcession} onChange={set("showConcession")} /> Show the concession as a separate line (otherwise only the fee after concession is shown)</label>
-        <h3 className="wide sec">School and bank</h3>
-        {fld("schoolName", "School name")}
-        {fld("address", "Address")}
-        {fld("phone", "Phone / Email")}
-        {fld("bankName", "Bank name")}
-        {fld("branch", "Branch")}
-        {fld("accTitle", "Account title")}
-        {fld("accNo", "Account number")}
-        <div className="row end wide">
-          <button type="button" className="btn" onClick={onClose}>Cancel</button>
-          <button className="btn primary" disabled={busy}>{busy ? "Saving..." : "Save settings"}</button>
-        </div>
-      </form>
-    </Modal>
   );
 }

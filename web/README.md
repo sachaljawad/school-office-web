@@ -9,7 +9,9 @@ A React version of School Office, with Supabase as the database. It covers the c
 - **Payroll**: salary sheet, payslips, printable salary sheet, staff list, advances, and deductions from staff attendance
 - **Attendance**: mark each class day by day
 - **Fees**: add fee records, receive payments, view and delete payments
-- **Import backup**: load all the school's records from a backup file made with the original app
+- **Setup**: school and bank details, logo, challan settings, fee items, fee structure by class, when each fee is charged, concessions, WhatsApp messages, receipt numbers, PIN lock, backups and the change log
+- **Backups**: download a backup file and restore it (same format as the original app, so it works in both)
+- **PIN lock**: the same PIN as the original app; locks the screen, auto-locks, and protects Fees, Payroll and backups
 
 It lives in the `web/` folder of the School Office repository. **The original app, which the school uses every day, is not changed by this folder** (see "Keeping the live school site safe" below).
 

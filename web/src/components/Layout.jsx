@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Alert, ErrorBoundary, Loading } from "./ui.jsx";
+import { LockButton, LockScreen } from "./Lock.jsx";
 
 const LINKS = [
   ["/", "Dashboard"],
@@ -10,7 +11,7 @@ const LINKS = [
   ["/attendance", "Attendance"],
   ["/fees", "Fees"],
   ["/payroll", "Payroll"],
-  ["/import", "Import backup"]
+  ["/setup", "Setup"]
 ];
 
 /* Pages inside this layout need a signed-in, approved account */
@@ -45,6 +46,7 @@ function Shell() {
           {LINKS.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => "tab" + (isActive ? " active" : "")}>{label}</NavLink>
           ))}
+          <LockButton />
           <button className="tab out" onClick={async () => { await signOut(); nav("/login"); }}>Sign out</button>
         </nav>
       </header>
@@ -55,6 +57,7 @@ function Shell() {
           <Outlet />
         </ErrorBoundary>
       </main>
+      <LockScreen />
     </>
   );
 }

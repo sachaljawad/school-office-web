@@ -8,6 +8,8 @@ import Attendance from "./pages/Attendance.jsx";
 import Fees from "./pages/Fees.jsx";
 import Challans from "./pages/Challans.jsx";
 import Payroll from "./pages/Payroll.jsx";
+import Setup from "./pages/Setup.jsx";
+import { PinGate } from "./components/Lock.jsx";
 import ImportBackup from "./pages/ImportBackup.jsx";
 import NotFound from "./pages/NotFound.jsx";
 
@@ -24,10 +26,12 @@ export default function App() {
         <Route path="students/:id" element={<StudentForm />} />
         <Route path="attendance" element={<Attendance />} />
         <Route path="challans" element={<Challans />} />
-        <Route path="fees" element={<Fees />} />
-        <Route path="payroll" element={<Payroll />} />
-        <Route path="payroll/:tab" element={<Payroll />} />
-        <Route path="import" element={<ImportBackup />} />
+        <Route path="fees" element={<PinGate what="Fees"><Fees /></PinGate>} />
+        <Route path="payroll" element={<PinGate what="Payroll"><Payroll /></PinGate>} />
+        <Route path="payroll/:tab" element={<PinGate what="Payroll"><Payroll /></PinGate>} />
+        <Route path="setup" element={<Setup />} />
+        <Route path="setup/:tab" element={<Setup />} />
+        <Route path="import" element={<PinGate what="Backups"><ImportBackup /></PinGate>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

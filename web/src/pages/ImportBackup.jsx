@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { logAction, saveDocs } from "../lib/docs.js";
+import { allDocs, markBackedUp } from "../lib/backup.js";
 import { supabaseHost } from "../lib/api.js";
 import { Alert, Field } from "../components/ui.jsx";
 
@@ -20,6 +21,7 @@ export default function ImportBackup() {
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [progress, setProgress] = useState(null);
+  const [replace, setReplace] = useState(false);
 
   async function pick(e) {
     const f = e.target.files?.[0];
@@ -51,8 +53,15 @@ export default function ImportBackup() {
       setProgress({ done: 0, total });
       await saveDocs(small, done => setProgress({ done, total }));
       await saveDocs(big, done => setProgress({ done: small.length + done, total }), 20);
-      await logAction("Backup imported", `${total} records from ${file?.name || "backup file"}`);
-      setMsg(`Done. ${total} records were imported.`);
+      let removed = 0;
+      if (replace) {   // a full restore: records that are not in the backup are deleted (same as the original's Restore)
+        const keep = new Set(backup.docs.map(d => d.kind + "/" + d.id));
+        const extra = (await allDocs(false)).filter(d => !keep.has(d.kind + "/" + d.id)).map(d => ({ kind: d.kind, id: d.id, deleted: true }));
+        await saveDocs(extra); removed = extra.length;
+      }
+      markBackedUp();
+      await logAction(replace ? "Backup restored" : "Backup imported", `${total} records from ${file?.name || "backup file"}${removed ? `, ${removed} other records removed` : ""}`);
+      setMsg(`Done. ${total} records were imported${removed ? ` and ${removed} records that were not in the backup were removed` : ""}.`);
       setBackup(null); setConfirm(""); setFile(null);
     } catch (e) {
       setErr(e.message + " Nothing is lost: you can run the import again, and records already imported are simply replaced.");
@@ -83,6 +92,7 @@ export default function ImportBackup() {
                 <tr key={k}><td>{NAMES[k] || k}</td><td className="r">{n}</td></tr>
               ))}
             </tbody></table>
+            <label className="check mt"><input type="checkbox" checked={replace} onChange={e => setReplace(e.target.checked)} disabled={!!progress} /> Replace everything: also delete records that are not in this backup (a full restore)</label>
             <Field label='Type IMPORT to confirm'>
               <input value={confirm} onChange={e => setConfirm(e.target.value)} disabled={!!progress} />
             </Field>
