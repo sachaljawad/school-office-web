@@ -432,3 +432,7 @@ td.warn, .warn { color: var(--danger); }
 .log-line { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px solid #edf0f3; font-size: 13px; }
 .log-line time { color: var(--muted); white-space: nowrap; min-width: 110px; }
 .banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--warn-2); color: var(--warn); border: 1px solid #f5d7b0; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
+
+/* numeric column headings line up with their numbers */
+table.list th.r, table.grid th.r, .doc table.dt th.r { text-align: right; }
+table.list th.c, table.grid th.c { text-align: center; }

@@ -162,7 +162,7 @@ function ChallanScreen({ data, reload }) {
           <Link className="btn" to="/setup">Challan settings</Link>
         </div>
         <Alert onClose={() => setErr("")}>{err}</Alert>
-        <Alert kind="success" onClose={() => setMsg("")}>{msg} {msg && <Link to="/finance/fees">Open Fee Collection</Link>}</Alert>
+        {msg && <Alert kind="success" onClose={() => setMsg("")}>{msg} <Link to="/finance/fees">Open Fee Collection</Link></Alert>}
         <div className="card">
           <div className="toolbar">
             <label className="muted">Generate challans for</label>

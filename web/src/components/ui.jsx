@@ -25,7 +25,9 @@ export function Loading({ text = "Loading..." }) {
 }
 
 export function Alert({ kind = "error", children, onClose }) {
-  if (!children) return null;
+  // nothing to say (empty text, or only empty parts) -> no box at all
+  const parts = Array.isArray(children) ? children : [children];
+  if (!parts.some(c => c !== "" && c != null && c !== false && c !== " ")) return null;
   return (
     <div className={"alert " + kind} role={kind === "error" ? "alert" : "status"}>
       <div>{children}</div>
