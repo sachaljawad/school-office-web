@@ -361,7 +361,7 @@ function StmtTables({ recs, forPrint }) {
     </>
   );
 }
-function StatementModal({ k, data, onClose, printDoc }) {
+export function StatementModal({ k, data, onClose, printDoc }) {
   const S = data.settings, money = moneyOf(S), d = stmtData(data.records, k), r = d.last;
   if (!r) return null;
   const both = S.printLang === "both", phone = phoneFor(r, data.students);

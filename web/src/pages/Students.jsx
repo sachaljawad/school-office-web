@@ -1,8 +1,10 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { deleteDocs, getDoc, getDocsByIds, listDocs, logAction, saveDocs } from "../lib/docs.js";
+import { usePrintDoc } from "../components/Print.jsx";
+import { FeeItemModal, IdModal, ImportModal, PromoModal, downloadTemplate, exportStudents, readImport } from "../components/StudentTools.jsx";
 import { makeFeeCalc } from "../lib/fees.js";
-import { classesOf, fmt, hasVal, isActive, isPhone, key, newStudent } from "../lib/school.js";
+import { classesOf, fmt, hasVal, isActive, isPhone, key, newStudent, withDefaults } from "../lib/school.js";
 import { Alert, ErrorBox, Loading, useAsync } from "../components/ui.jsx";
 
 /* Same columns, in the same order, as the original app's spreadsheet */
@@ -20,14 +22,14 @@ const LOGGED = new Set(["name", "cls", "concession"]);   // changes to these go 
 const SAVE_DELAY = 800;
 
 async function loadAll() {
-  const [rows, settings, feeCols, calendar, concessions, structure, plans] = await Promise.all([
+  const [rows, settings, feeCols, calendar, concessions, structure, plans, logo] = await Promise.all([
     listDocs("student"), getDoc("settings", "main"), getDoc("cfg", "feeCols"), getDoc("cfg", "calendar"),
-    getDoc("cfg", "concessions"), getDoc("cfg", "structure"), listDocs("plan")
+    getDoc("cfg", "concessions"), getDoc("cfg", "structure"), listDocs("plan"), getDoc("cfg", "logo")
   ]);
   rows.sort((a, b) => (a.seq || 0) - (b.seq || 0));
   return {
-    rows, settings: settings || {}, feeCols: Array.isArray(feeCols) ? feeCols : [], calendar: calendar || {},
-    concessions: Array.isArray(concessions) ? concessions : [], structure: structure || {}, plans
+    rows, settings: withDefaults(settings), feeCols: Array.isArray(feeCols) ? feeCols : [], calendar: calendar || {},
+    concessions: Array.isArray(concessions) ? concessions : [], structure: structure || {}, plans, logo: typeof logo === "string" ? logo : ""
   };
 }
 
@@ -56,6 +58,8 @@ function Sheet({ initial, reload }) {
   const [save, setSave] = useState({ state: "saved", msg: "" });
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
+  const [tool, setTool] = useState(null);   // which dialog is open
+  const [doc, printDoc] = usePrintDoc();
 
   const { feeCols, settings } = initial;
   const cols = useMemo(() => INFO_COLS.map(c => c.k).concat(feeCols.map(c => "fee:" + c.id)), [feeCols]);
@@ -67,6 +71,8 @@ function Sheet({ initial, reload }) {
   const timer = useRef(null);
   const saving = useRef(false);
   const ver = useRef(0);
+
+  useEffect(() => { if (!dirty.current.size) setRows(initial.rows); }, [initial]);
 
   const flush = useCallback(async () => {
     clearTimeout(timer.current);
@@ -238,6 +244,24 @@ function Sheet({ initial, reload }) {
   const toggle = useCallback((id, on) => setSelected(s => { const n = new Set(s); on ? n.add(id) : n.delete(id); return n; }), []);
   const allSel = visible.length > 0 && visible.every(r => selected.has(r.id));
 
+  async function importFile(e) {
+    const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
+    setErr(""); setMsg("");
+    try { await flush(); setTool({ t: "import", res: await readImport(f, feeCols) }); } catch (e2) { setErr(e2.message || "Could not read this file."); }
+  }
+  async function toolDone(text) { setTool(null); setSelected(new Set()); await reload(); setMsg(text || ""); }
+  async function clearAll() {
+    if (!rows.length) return;
+    if (!window.confirm(`Remove ALL ${rows.length} students from the list? (Settings are kept.) Export to Excel first if you need a copy.`)) return;
+    setErr("");
+    try {
+      dirty.current.clear();
+      await deleteDocs("student", rows.map(r => r.id));
+      await logAction("All students removed", `${rows.length} student(s)`);
+      await reload(); setSelected(new Set()); setMsg("All students removed.");
+    } catch (e) { setErr(e.message); }
+  }
+
   const openProfile = useCallback(async id => { await flush(); nav("/students/" + encodeURIComponent(id)); }, [flush, nav]);
 
   /* ---------- totals ---------- */
@@ -252,10 +276,16 @@ function Sheet({ initial, reload }) {
       <Alert kind="success" onClose={() => setMsg("")}>{msg}</Alert>
       {save.state === "error" && <Alert>Could not save your changes: {save.msg} <button className="btn sm" onClick={flush}>Try again</button></Alert>}
 
+      {doc}
       <div className="card sheet-card">
         <div className="toolbar">
           <Link className="btn primary" to="/students/new" onClick={() => flush()}>+ New admission</Link>
+          <label className="btn">Import Excel / CSV<input type="file" accept=".xlsx,.xlsm,.csv,.xls" hidden onChange={importFile} /></label>
+          <button className="btn" onClick={() => rows.length ? exportStudents(rows, feeCols, calc, settings) : setErr("There are no students to export yet.")}>Export to Excel</button>
+          <button className="btn" onClick={() => downloadTemplate(feeCols)}>Download blank template</button>
+          <span className="sep" />
           <button className="btn" onClick={() => addRow()}>+ Quick add row</button>
+          <button className="btn" onClick={async () => { await flush(); setTool({ t: "fee" }); }}>+ Add / set fee item</button>
           <button className="btn danger" onClick={delSelected}>Delete selected</button>
           <span className="grow" />
           <span className={"save-state " + save.state}>{{ saved: "All changes saved", pending: "Unsaved changes...", saving: "Saving...", error: "Not saved" }[save.state]}</span>
@@ -322,10 +352,17 @@ function Sheet({ initial, reload }) {
             {calc.curMonth ? ` · ${calc.curMonth} fee: ${cur} ${fmt(monthTotal)}` : ""}
           </span>
           <span className="grow" />
+          <button className="btn" onClick={() => setTool({ t: "id" })}>Print ID cards</button>
+          <button className="btn" onClick={async () => { await flush(); classes.length ? setTool({ t: "promo" }) : setErr("Add students with classes first."); }}>Year-end promotion</button>
+          <button className="btn danger" onClick={clearAll}>Clear all students</button>
           <button className="btn" onClick={async () => { await flush(); reload(); }}>Reload</button>
         </div>
         <p className="muted small">Tip: copy a block of cells from Excel and paste it into any cell here. Press Enter to move down. Changes save automatically.</p>
       </div>
+      {tool?.t === "import" && <ImportModal res={tool.res} existing={rows} onClose={() => setTool(null)} onDone={toolDone} />}
+      {tool?.t === "fee" && <FeeItemModal feeCols={feeCols} rows={rows} selected={selected} defClass={cls} onClose={() => setTool(null)} onDone={toolDone} />}
+      {tool?.t === "id" && <IdModal rows={rows} selected={selected} S={settings} logo={initial.logo} printDoc={printDoc} onClose={() => setTool(null)} onDone={() => setTool(null)} />}
+      {tool?.t === "promo" && <PromoModal rows={rows} feeCols={feeCols} structure={initial.structure} onClose={() => setTool(null)} onDone={toolDone} />}
     </>
   );
 }

@@ -3,6 +3,8 @@ import { NavLink, useParams } from "react-router-dom";
 import { getDoc, listDocs, listDocsByPrefix, listDocsWithIds, logAction, saveDoc, saveDocs } from "../lib/docs.js";
 import { fmt, fmtDate, hasVal, inWords, isISODate, isPhone, key, num, today, uid, withDefaults, ymLabel, ymNow } from "../lib/school.js";
 import { DocHead, printedOn, usePrintDoc } from "../components/Print.jsx";
+import { IdCardsDoc } from "../components/Documents.jsx";
+import { getDocsByIds } from "../lib/docs.js";
 import { Alert, ErrorBox, Field, Loading, useAsync } from "../components/ui.jsx";
 
 /* Records are stored exactly like the original app:
@@ -390,6 +392,16 @@ function Staff({ data, reload }) {
     } catch (e) { setErr(e.message); }
   }
 
+  const [doc, printDoc] = usePrintDoc();
+  async function printIds() {
+    const list = data.staff.filter(s => s.active !== false);
+    if (!list.length) { setErr("Add staff first."); return; }
+    try {
+      const photos = await getDocsByIds("photo", list.map(s => "staff:" + s.id));
+      printDoc(<IdCardsDoc S={data.settings} logo={data.logo} people={list} type="staff" photos={photos} />, "portrait");
+      await logAction("ID cards printed", `${list.length} staff card(s)`);
+    } catch (e) { setErr(e.message); }
+  }
   const bill = data.staff.filter(s => s.active !== false).reduce((t, s) => t + num(s.basic) + num(s.allow), 0);
   return (
     <>
@@ -415,7 +427,8 @@ function Staff({ data, reload }) {
         </div>
       </form>
       <div className="card">
-        <h2>Staff list</h2>
+        {doc}
+        <div className="toolbar"><h2 style={{ margin: 0 }}>Staff list</h2><span className="grow" /><button className="btn" onClick={printIds}>Print staff ID cards</button></div>
         {!data.staff.length ? <p className="empty">No staff yet. Add your first staff member above.</p> : (
           <table className="list responsive">
             <thead><tr><th>Name</th><th>Designation</th><th>Phone</th><th className="r">Basic</th><th className="r">Allowances</th><th>Joined</th><th>Status</th><th></th></tr></thead>

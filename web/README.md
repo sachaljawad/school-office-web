@@ -1,38 +1,37 @@
 # School Office: React version
 
-A React version of School Office, with Supabase as the database. It covers the core of the school's daily work:
+A React version of School Office, with Supabase as the database. It has every screen of the original app:
 
-- **Register and sign in** (Supabase Auth, email and password, optional email confirmation)
-- **Dashboard** with student count, today's attendance, fees collected and outstanding, and a 6-month chart
-- **Students**: an editable spreadsheet like the original (type in cells, paste from Excel, auto-save) plus a full profile form
-- **Challans**: print fee challans (3 copies per A4 page, optional Urdu labels, late fine, advance credit) and record them in Fees
-- **Payroll**: salary sheet, payslips, printable salary sheet, staff list, advances, and deductions from staff attendance
-- **Attendance**: mark each class day by day
-- **Fees**: add fee records, receive payments, view and delete payments
+- **Dashboard**: today at a glance (attendance, fees, salaries, birthdays), fees due, a 6-month chart, recent activity, backup reminder
+- **Students**: an editable spreadsheet (type in cells, paste from Excel, auto-save), Excel/CSV import and export, blank template, add/set fee items, ID cards, year-end promotion; a full profile with photo, instalment plans, certificates (leaving, character, fee clearance, bonafide, in English or Urdu), ID card and fee statement
+- **Challans**: print fee challans (3 copies per A4 page, optional Urdu labels, late fine, advance credit) and record them in Finance
+- **Attendance**: students by class, staff, holidays, WhatsApp to absent students' parents, printable monthly register
+- **Exams**: create exams, marks entry, results with positions and grades, result sheet, result cards, results on WhatsApp, subjects and grades
+- **Finance**: overview with chart and monthly report, fee collection (receive with late fine, receipts, WhatsApp receipts and reminders, statements, mark as paid, carry dues to arrears, Excel export), daily cash closing, expenses (with Excel import/export)
+- **Payroll**: salary sheet, payslips, staff, advances, deductions from staff attendance, staff ID cards
 - **Setup**: school and bank details, logo, challan settings, fee items, fee structure by class, when each fee is charged, concessions, WhatsApp messages, receipt numbers, PIN lock, backups and the change log
+- **Register and sign in** with Supabase Auth (optional email confirmation); the first account becomes the owner
+- **PIN lock**: the same PIN as the original app; locks the screen, auto-locks, and protects Finance, Payroll and backups
 - **Backups**: download a backup file and restore it (same format as the original app, so it works in both)
-- **PIN lock**: the same PIN as the original app; locks the screen, auto-locks, and protects Fees, Payroll and backups
-
-It lives in the `web/` folder of the School Office repository. **The original app, which the school uses every day, is not changed by this folder** (see "Keeping the live school site safe" below).
 
 ## Course requirements
 
 | Requirement | Where |
 |---|---|
 | React JS | `src/`, built with Vite |
-| React Router | `src/App.jsx`: `/login`, `/register`, `/`, `/students`, `/students/new`, `/students/:id`, `/challans`, `/attendance`, `/fees`, `/payroll`, `/payroll/:tab`, `/import`, and a 404 page |
+| React Router | `src/App.jsx`: `/login`, `/register`, `/`, `/students`, `/students/new`, `/students/:id`, `/challans`, `/attendance/:tab`, `/exams/:tab`, `/finance/:tab`, `/payroll/:tab`, `/setup/:tab`, `/import`, and a 404 page |
 | CSS3 | `src/styles.css` (grid, flexbox, media queries, animations) |
 | Fetch API / REST API integration | `src/lib/api.js` and `src/lib/docs.js` call Supabase's REST and Auth APIs with `fetch()` |
 | Database connectivity | Supabase (PostgreSQL), set up by `supabase/course-setup.sql` |
 | User authentication | `src/pages/Auth.jsx`, `src/context/AuthContext.jsx` |
-| CRUD operations | Students, fee records and payments, staff, salary sheets, advances |
+| CRUD operations | Students, fee records and payments, expenses, staff, salary sheets, advances, exams and marks, concessions, fee items |
 | Form validation | Every form: required fields, email, phone, password rules, dates, amounts, duplicate roll numbers and fee months |
 | Navigation routing | React Router with protected pages |
 | Error handling | Error boundary, friendly API errors, offline banner, retry buttons, 404 page |
 | Responsive design | Works on phones: menu button, tables turn into cards |
-| Optional: charts | Dashboard bar chart |
+| Optional: charts | Dashboard and Finance charts |
 | Optional: email verification | Turn on "Confirm email" in Supabase |
-| Optional: file uploading | Import backup |
+| Optional: file uploading | Excel/CSV import, photos, logo, backup restore |
 
 ## 1. Set up the database (one time)
 
@@ -96,13 +95,14 @@ Pages sends links like `/students` to the app automatically, so refreshing any p
 Records are stored in the same `docs` table, in the same format, as the original app:
 
 - `student`, `feerec` (fee records and payments), `att` (attendance, one record per day and class: `2026-12-08|5`), `settings`, `cfg`, `log`, `plan`
-- `staff`, `payroll` (one record per month: `2026-12`), `advance`, `expense` (salaries and advances paid are also expenses, linked the same way as the original)
+- `staff`, `payroll` (one record per month: `2026-12`), `advance`, `expense` (salaries and advances paid are also expenses, linked the same way as the original), `satt` (staff attendance)
+- `exam`, `marks` (one record per exam and class: `<examId>|5`), `cert`, `photo`
 - Editing a record starts from the newest saved copy and changes only the fields shown on screen. Everything else (photos, fee calendar, sibling data, and so on) is kept.
 - Deleting writes a deletion marker, which is how the original app shares deletions between computers.
 - Receipt numbers continue the original app's numbering (`settings.receiptNext`).
 - Actions are written to the change log, so they appear in the original app under **Setup > Change Log**.
 
-This means the school could later point this app at its live database. **Do not do this until this version has every feature the school uses** (exams, finance and expenses, certificates and so on), and always make a backup first.
+This version now has every screen of the original, so the school could later point it at its live database. **Before doing that, test it with a copy of the school's data (Import backup) for a few weeks, and always make a backup first.** The one thing it does not do is work offline: it needs the internet, while the original keeps working without it.
 
 ## Project structure
 
@@ -122,5 +122,8 @@ web/
     context/AuthContext.jsx
     components/            layout, error boundary, alerts, pop-ups
     lib/fees.js            this month's fee and challan lines (same rules as the original)
-    pages/                 Auth, Dashboard, Students, StudentForm, Challans, Attendance, Fees, Payroll, ImportBackup, NotFound
+    lib/finance.js, lib/exams.js, lib/students.js   finance, results, import and promotion rules
+    lib/excel.js           reads and writes .xlsx / .csv files without any library
+    pages/                 Auth, Dashboard, Students, StudentForm, Challans, Attendance, Exams, Finance, FeeCollection,
+                           Payroll, Setup, Security, ImportBackup, NotFound
 ```

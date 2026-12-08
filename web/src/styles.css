@@ -390,3 +390,45 @@ td.warn, .warn { color: var(--danger); }
 .doc .grade-big { font-size: 20pt; }
 .doc table.dt td.c, .doc table.dt th.c { text-align: center; }
 .doc .fail { color: #b42318; font-weight: 700; }
+
+/* ---------- ID cards, certificates ---------- */
+.doc .idgrid { display: grid; grid-template-columns: 85.6mm 85.6mm; grid-auto-rows: 54mm; gap: 3mm 6mm; justify-content: center; }
+.doc .idc { border: 1px solid #333; border-radius: 3mm; overflow: hidden; display: flex; flex-direction: column; break-inside: avoid; font-family: Arial, sans-serif; }
+.doc .idc .ih { background: #14213d; color: #fff; display: flex; align-items: center; gap: 2mm; padding: 1.6mm 2.5mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc .idc .ih img { width: 8mm; height: 8mm; object-fit: contain; background: #fff; border-radius: 1mm; }
+.doc .idc .ih b { font-size: 8.5pt; line-height: 1.1; display: block; }
+.doc .idc .ih span { font-size: 6pt; opacity: .85; }
+.doc .idc .ib { flex: 1; display: flex; gap: 2.5mm; padding: 2mm 2.5mm; }
+.doc .idc .ph { width: 19mm; height: 24mm; border: 1px solid #999; object-fit: cover; flex: none; display: grid; place-items: center; font-size: 12pt; color: #777; background: #f2f2f2; }
+.doc .idc .if { font-size: 7pt; line-height: 1.45; flex: 1; min-width: 0; }
+.doc .idc .if div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc .idc .if i { font-style: normal; color: #555; display: inline-block; min-width: 13mm; }
+.doc .idc .if .nm { font-size: 9pt; font-weight: 700; margin-bottom: .6mm; }
+.doc .idc .ifoot { display: flex; justify-content: space-between; font-size: 6pt; padding: 0 2.5mm 1.4mm; color: #333; }
+.doc .idc .tag { background: #e8eefc; color: #14213d; font-weight: 700; font-size: 6pt; padding: .4mm 1.5mm; border-radius: 1mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc .cert { border: 3px double #222; padding: 12mm 14mm; min-height: 250mm; position: relative; }
+.doc .cert .dh { border-bottom: 0; justify-content: center; text-align: center; flex-direction: column; }
+.doc .cert .dh .t { text-align: center; }
+.doc .cert .dh h1 { font-size: 18pt; }
+.doc .cert .ctitle { text-align: center; font-size: 17pt; font-weight: 700; letter-spacing: 1px; margin: 6mm 0 2mm; text-decoration: underline; }
+.doc .cert .cno { display: flex; justify-content: space-between; font-size: 10pt; margin: 6mm 0; }
+.doc .cert .body { font-size: 12.5pt; line-height: 2; text-align: justify; }
+.doc .cert .fields td { padding: 2.2mm 2mm; border-bottom: 1px dotted #777; font-size: 11.5pt; }
+.doc .cert .fields td:first-child { width: 62mm; color: #333; }
+.doc .cert .sig { margin-top: 30mm; }
+.doc .cert .photo { position: absolute; right: 14mm; top: 40mm; width: 26mm; height: 32mm; border: 1px solid #555; object-fit: cover; }
+.doc .ur-body { direction: rtl; text-align: right; font-size: 14pt; line-height: 2.1; }
+
+/* ---------- student profile ---------- */
+.prof-head { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+.photo-box { width: 84px; height: 100px; border: 1px dashed #aab6c3; border-radius: 10px; display: grid; place-items: center; font-size: 12px; color: var(--muted); cursor: pointer; overflow: hidden; background: #fff; flex: none; }
+.photo-box img { width: 100%; height: 100%; object-fit: cover; }
+.toolbar .sep { width: 1px; height: 26px; background: var(--line); margin: 0 2px; }
+.promo-row { display: grid; grid-template-columns: 1.4fr 20px 1fr 1fr; gap: 8px; align-items: center; padding: 6px 10px; border-bottom: 1px solid #edf0f3; }
+.promo-row input:not([type=checkbox]) { border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; }
+.today-list { list-style: none; margin: 0; padding: 0; }
+.today-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #edf0f3; }
+.today-list li span:first-child { color: var(--muted); }
+.log-line { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px solid #edf0f3; font-size: 13px; }
+.log-line time { color: var(--muted); white-space: nowrap; min-width: 110px; }
+.banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--warn-2); color: var(--warn); border: 1px solid #f5d7b0; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
