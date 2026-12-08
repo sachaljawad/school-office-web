@@ -9,6 +9,7 @@ import Finance from "./pages/Finance.jsx";
 import Challans from "./pages/Challans.jsx";
 import Payroll from "./pages/Payroll.jsx";
 import Setup from "./pages/Setup.jsx";
+import Exams from "./pages/Exams.jsx";
 import { PinGate } from "./components/Lock.jsx";
 import ImportBackup from "./pages/ImportBackup.jsx";
 import NotFound from "./pages/NotFound.jsx";
@@ -32,6 +33,8 @@ export default function App() {
         <Route path="finance/:tab" element={<PinGate what="Finance"><Finance /></PinGate>} />
         <Route path="payroll" element={<PinGate what="Payroll"><Payroll /></PinGate>} />
         <Route path="payroll/:tab" element={<PinGate what="Payroll"><Payroll /></PinGate>} />
+        <Route path="exams" element={<Exams />} />
+        <Route path="exams/:tab" element={<Exams />} />
         <Route path="setup" element={<Setup />} />
         <Route path="setup/:tab" element={<Setup />} />
         <Route path="import" element={<PinGate what="Backups"><ImportBackup /></PinGate>} />

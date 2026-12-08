@@ -373,3 +373,20 @@ table.reg td.hol, .doc table.reg-p td.hol { background: #eef1f4; color: var(--mu
 .doc table.reg-p { font-size: 7.5pt; }
 .doc table.reg-p th, .doc table.reg-p td { padding: 2px 2px; text-align: center; }
 .doc table.reg-p td:first-child { text-align: left; white-space: nowrap; }
+
+/* ---------- exams ---------- */
+table.grid.marks th input.tm { width: 52px; text-align: center; border: 1px solid var(--line); border-radius: 5px; padding: 2px; margin-top: 4px; font-weight: 400; }
+table.grid.marks td.c input { text-align: center; }
+table.grid.results td { padding: 4px 8px; }
+table.grid.results td input { border: 1px solid transparent; border-radius: 5px; padding: 6px 8px; }
+table.grid.results td input:focus { border-color: var(--accent); }
+td.warn, .warn { color: var(--danger); }
+.sb-row, .gr-row { display: grid; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #edf0f3; }
+.sb-row { grid-template-columns: 1fr auto 70px auto; }
+.gr-row { grid-template-columns: 70px 70px 1fr auto; }
+.sb-row input, .gr-row input { border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; width: 100%; }
+.doc .rcard { min-height: 270mm; display: flex; flex-direction: column; }
+.doc .boxes.five { grid-template-columns: repeat(5, 1fr); }
+.doc .grade-big { font-size: 20pt; }
+.doc table.dt td.c, .doc table.dt th.c { text-align: center; }
+.doc .fail { color: #b42318; font-weight: 700; }
