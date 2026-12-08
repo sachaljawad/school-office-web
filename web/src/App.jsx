@@ -25,6 +25,7 @@ export default function App() {
         <Route path="students/new" element={<StudentForm />} />
         <Route path="students/:id" element={<StudentForm />} />
         <Route path="attendance" element={<Attendance />} />
+        <Route path="attendance/:tab" element={<Attendance />} />
         <Route path="challans" element={<Challans />} />
         <Route path="fees" element={<Navigate to="/finance/fees" replace />} />
         <Route path="finance" element={<PinGate what="Finance"><Finance /></PinGate>} />

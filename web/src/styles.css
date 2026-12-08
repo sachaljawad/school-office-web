@@ -167,6 +167,7 @@ table.grid tbody tr:hover td { background: #fafbfc; }
 .seg button.on.A { background: var(--danger); color: #fff; }
 .seg button.on.L { background: #1d4f91; color: #fff; }
 .seg button.on.T { background: var(--warn); color: #fff; }
+.seg button.on.H { background: #7a5af8; color: #fff; }
 
 /* ---------- pop-up ---------- */
 .modal-bg { position: fixed; inset: 0; background: rgba(20, 33, 61, .45); display: grid; place-items: center; padding: 16px; z-index: 50; }
@@ -358,3 +359,17 @@ svg.chart .s1 { fill: var(--accent); } svg.chart .s2 { fill: #d97757; }
 .doc .copylbl { display: inline-block; font-size: 7.5pt; font-weight: 700; border: 1px solid #222; padding: 0 6px; text-transform: uppercase; margin-bottom: 2mm; }
 .modal .strip > div { min-width: 0; flex: 1; }
 @media (min-width: 1001px) { .two.wl { grid-template-columns: 2fr 1fr; } }
+
+/* ---------- attendance register ---------- */
+table.reg { border-collapse: collapse; font-size: 12px; width: max-content; }
+table.reg th, table.reg td { border: 1px solid #edf0f3; padding: 4px 5px; text-align: center; min-width: 22px; }
+table.reg th { background: #f6f8fa; position: sticky; top: 0; }
+table.reg td.nm { text-align: left; white-space: nowrap; padding: 4px 8px; position: sticky; left: 0; background: #fff; }
+table.reg td.A { background: var(--danger-2); color: var(--danger); font-weight: 700; }
+table.reg td.L { background: var(--info-2); color: #1d4f91; }
+table.reg td.T, table.reg td.H { background: var(--warn-2); color: var(--warn); }
+table.reg td.P { color: var(--accent); }
+table.reg td.hol, .doc table.reg-p td.hol { background: #eef1f4; color: var(--muted); }
+.doc table.reg-p { font-size: 7.5pt; }
+.doc table.reg-p th, .doc table.reg-p td { padding: 2px 2px; text-align: center; }
+.doc table.reg-p td:first-child { text-align: left; white-space: nowrap; }
