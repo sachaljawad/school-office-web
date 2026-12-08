@@ -6,8 +6,10 @@ import { Alert, ErrorBoundary, Loading } from "./ui.jsx";
 const LINKS = [
   ["/", "Dashboard"],
   ["/students", "Students"],
+  ["/challans", "Challans"],
   ["/attendance", "Attendance"],
   ["/fees", "Fees"],
+  ["/payroll", "Payroll"],
   ["/import", "Import backup"]
 ];
 

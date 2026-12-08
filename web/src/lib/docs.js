@@ -23,6 +23,17 @@ export async function listDocs(kind, extraFilter = "") {
   return out;
 }
 
+/* like listDocs, but keeps each record's id: [{ id, data }] (for records whose data has no id inside, e.g. payroll months) */
+export async function listDocsWithIds(kind) {
+  const out = [];
+  for (let offset = 0; ; offset += PAGE) {
+    const rows = await api(`/rest/v1/docs?select=id,data&kind=eq.${enc(kind)}&deleted=eq.false&order=id.asc&limit=${PAGE}&offset=${offset}`) || [];
+    rows.forEach(r => { if (r.data != null) out.push({ id: r.id, data: r.data }); });
+    if (rows.length < PAGE) break;
+  }
+  return out;
+}
+
 /* records whose id starts with a prefix, e.g. attendance for one day: "2026-12-08|" */
 export function listDocsByPrefix(kind, prefix) {
   return listDocs(kind, `&id=like.${enc(prefix.replace(/[*%_]/g, ""))}*`);
@@ -56,10 +67,11 @@ export async function deleteDocs(kind, ids) {
   }
 }
 
-/* create or replace records: [{ kind, id, data }] (sent in groups, 250 at a time by default) */
+/* create or replace records: [{ kind, id, data }] or [{ kind, id, deleted: true }].
+   Sent in groups of 250; each group is saved all together or not at all. */
 export async function saveDocs(list, onProgress, size = 250) {
   for (let i = 0; i < list.length; i += size) {
-    const chunk = list.slice(i, i + size).map(d => ({ kind: d.kind, id: String(d.id), data: d.data, deleted: false }));
+    const chunk = list.slice(i, i + size).map(d => ({ kind: d.kind, id: String(d.id), data: d.deleted ? null : d.data, deleted: !!d.deleted }));
     await api("/rest/v1/docs?on_conflict=kind,id", {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates,return=minimal" },

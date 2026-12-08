@@ -208,3 +208,101 @@ table.grid tbody tr:hover td { background: #fafbfc; }
 @media (max-width: 420px) {
   .kpis { grid-template-columns: 1fr; }
 }
+
+/* ---------- sub tabs, payroll sheet ---------- */
+.subtabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.subtab { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; text-decoration: none; color: var(--ink); }
+.subtab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+table.grid.pay td.nm { padding: 6px 10px; min-width: 170px; }
+table.grid.pay { width: 100%; }
+table.grid.pay td.num { min-width: 90px; }
+table.grid.pay td.nw { padding: 4px 10px; }
+table.grid.pay tr.done td { background: #f7fbf9; }
+table.grid.pay tr.done input { color: var(--muted); }
+table.grid.pay tfoot td { padding: 9px 10px; border-top: 2px solid var(--line); position: sticky; bottom: 0; background: #f6f8fa; }
+.cell-note { padding: 0 10px 4px; text-align: right; }
+tr.editing td { background: var(--info-2); }
+
+/* ---------- small extras ---------- */
+.check { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; cursor: pointer; }
+h3.sec { margin: 6px 0 -4px; font-size: 14px; color: var(--accent); }
+.modal.wide { max-width: 860px; }
+
+/* ---------- challans (same layout as the original app) ---------- */
+.pages { display: flex; flex-direction: column; align-items: center; gap: 18px; overflow-x: auto; padding: 4px 0 20px; }
+.page { width: 297mm; height: 210mm; flex: none; background: #fff; padding: 7mm; display: flex; justify-content: center; align-items: stretch; overflow: hidden; color: #111; font-family: Arial, "Segoe UI", sans-serif; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+.copy { flex: 1 1 0; max-width: 92mm; border: 1.3px solid #222; padding: 3.5mm; display: flex; flex-direction: column; font-size: 8.6pt; line-height: 1.3; }
+.cut { width: 0; border-left: 1px dashed #888; margin: 0 3.2mm; }
+.copy-tag { align-self: flex-end; background: #222; color: #fff; font-size: .87em; font-weight: 700; letter-spacing: .6px; padding: 1mm 2.4mm; border-radius: 1mm; text-transform: uppercase; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sch { display: flex; align-items: center; gap: 2.5mm; margin: 1.5mm 0 2mm; padding-bottom: 2mm; border-bottom: 1.3px solid #222; }
+.sch img { width: 13mm; height: 13mm; object-fit: contain; }
+.sch .t { flex: 1; text-align: center; }
+.sch .t b { display: block; font-size: 1.34em; line-height: 1.15; }
+.sch .t span { display: block; font-size: .86em; color: #333; }
+.bank { border: 1px solid #444; padding: 1.4mm 2mm; margin-bottom: 2mm; font-size: .93em; background: #f2f2f2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.bank div { display: flex; gap: 2mm; }
+.bank div i { font-style: normal; color: #444; min-width: 17mm; }
+.kv { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #444; border-bottom: 0; margin-bottom: 2mm; }
+.kv > div { padding: 1.1mm 1.8mm; border-bottom: 1px solid #444; }
+.kv > div:nth-child(odd) { border-right: 1px solid #444; }
+.kv i { font-style: normal; color: #444; display: block; font-size: .81em; }
+.kv .full { grid-column: 1 / -1; border-right: 0 !important; }
+table.fees { width: 100%; border-collapse: collapse; margin-bottom: 2mm; }
+table.fees th, table.fees td { border: 1px solid #444; padding: 1.1mm 1.8mm; }
+table.fees th { background: #e9e9e9; font-size: .9em; text-align: left; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+table.fees td.a, table.fees th.a { text-align: right; white-space: nowrap; }
+table.fees td.sn, table.fees th.sn { width: 7mm; text-align: center; }
+table.fees tr.tot td { font-weight: 700; font-size: 1.09em; background: #f2f2f2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.words { font-size: .9em; margin-bottom: 1.6mm; }
+.late { border: 1px dashed #444; padding: 1.2mm 1.8mm; font-size: .93em; margin-bottom: 2mm; }
+.notes { font-size: .81em; color: #222; white-space: pre-line; }
+.copy.dense table.fees th, .copy.dense table.fees td { padding: .6mm 1.6mm; }
+.copy.dense .kv > div { padding: .7mm 1.8mm; }
+.copy.dense .sign { padding-top: 6mm; }
+.copy.xdense .bank { padding: .8mm 2mm; }
+.copy.xdense .sch { margin: 1mm 0 1.4mm; padding-bottom: 1.4mm; }
+.sign { margin-top: auto; display: flex; justify-content: space-between; gap: 6mm; padding-top: 8mm; }
+.sign div { flex: 1; border-top: 1px solid #222; text-align: center; font-size: .86em; padding-top: .8mm; }
+.ur { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Urdu Typesetting", "Segoe UI", "Noto Naskh Arabic", Tahoma, Arial, sans-serif; direction: rtl; unicode-bidi: isolate; }
+.copy .ur, .doc .ur { font-size: .92em; font-weight: 400; color: #333; }
+.copy-tag .ur { color: #fff; }
+
+/* ---------- printed documents (payslips, salary sheet) ---------- */
+#print-area { display: none; }
+.doc { font-family: Arial, "Segoe UI", sans-serif; color: #111; font-size: 10pt; line-height: 1.35; }
+.doc h1 { font-size: 14pt; margin: 0; }
+.doc .dh { display: flex; align-items: center; gap: 12px; border-bottom: 1.5px solid #222; padding-bottom: 6px; margin-bottom: 8px; }
+.doc .dh img { width: 16mm; height: 16mm; object-fit: contain; }
+.doc .dh .t { flex: 1; }
+.doc .dh .t span { display: block; font-size: 8.5pt; color: #333; }
+.doc .dh .ttl { text-align: right; }
+.doc .dh .ttl b { display: block; font-size: 12pt; letter-spacing: .5px; }
+.doc .dh .ttl span { font-size: 8.5pt; color: #333; }
+.doc table.dt { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+.doc table.dt th, .doc table.dt td { border: 1px solid #555; padding: 3px 6px; text-align: left; vertical-align: top; }
+.doc table.dt th { background: #eaeaea; font-size: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc table.dt .r { text-align: right; white-space: nowrap; }
+.doc table.dt tr.tot td { font-weight: 700; background: #f2f2f2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc .kvd { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; margin-bottom: 8px; }
+.doc .kvd div { display: flex; gap: 6px; border-bottom: 1px dotted #999; padding: 2px 0; }
+.doc .kvd i { font-style: normal; color: #444; min-width: 30mm; }
+.doc .sig { display: flex; justify-content: space-between; gap: 20mm; margin-top: 14mm; }
+.doc .sig div { flex: 1; border-top: 1px solid #222; text-align: center; font-size: 8.5pt; padding-top: 2px; }
+.doc .half { height: 131mm; overflow: hidden; position: relative; padding-top: 1mm; }
+.doc .cutline { border-top: 1px dashed #777; margin: 3mm 0; height: 0; }
+.doc .bigamt { border: 1.5px solid #222; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; margin: 6px 0; }
+.doc .bigamt b { font-size: 14pt; }
+.doc .muted { color: #555; font-size: 8.5pt; }
+.doc .pb { break-after: page; page-break-after: always; }
+.doc .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+@media print {
+  body { background: #fff; }
+  .topbar, .offline-bar, .no-print, .alert { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .pages { display: block; padding: 0; gap: 0; overflow: visible; }
+  .page { box-shadow: none; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  body.print-doc > *:not(#print-area) { display: none !important; }
+  body.print-doc #print-area { display: block; }
+}

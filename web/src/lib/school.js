@@ -78,3 +78,39 @@ export function newFeeRecord(student, { month, items, dueDate, issueDate }) {
 export const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
 export const isPhone = v => { const d = String(v).replace(/[\s\-()+]/g, ""); return /^\d{10,13}$/.test(d); };
 export const isISODate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v)) && !Number.isNaN(new Date(v + "T00:00:00").getTime());
+
+/* ---------- amounts in words (Pakistani style: lakh, crore) ---------- */
+export function inWords(n) {
+  n = Math.round(Math.abs(n));
+  if (n === 0) return "Zero";
+  const a = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+  const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+  const two = x => x < 20 ? a[x] : b[Math.floor(x / 10)] + (x % 10 ? " " + a[x % 10] : "");
+  const three = x => (x >= 100 ? a[Math.floor(x / 100)] + " Hundred" + (x % 100 ? " " : "") : "") + (x % 100 ? two(x % 100) : "");
+  const parts = [];
+  const crore = Math.floor(n / 1e7); n %= 1e7;
+  const lakh = Math.floor(n / 1e5); n %= 1e5;
+  const th = Math.floor(n / 1e3); n %= 1e3;
+  if (crore) parts.push((crore >= 1000 ? inWords(crore) : three(crore)) + " Crore");
+  if (lakh) parts.push(two(lakh) + " Lakh");
+  if (th) parts.push(two(th) + " Thousand");
+  if (n) parts.push(three(n));
+  return parts.join(" ");
+}
+export const ymNow = () => ymOf(today());
+
+/* The original app's default settings; saved settings are laid over these */
+export function defaultSettings() {
+  const now = new Date(), due = new Date(now.getTime() + 10 * 864e5);
+  return {
+    schoolName: "Your School Name", address: "School address, City", phone: "",
+    bankName: "", branch: "", accTitle: "", accNo: "",
+    feeMonth: MONTHS[now.getMonth()] + " " + now.getFullYear(), issueDate: isoDate(now), dueDate: isoDate(due),
+    lateFine: "0", fineMode: "fixed", fineCap: "", startNo: "1001", currency: "Rs.",
+    copies: "Bank Copy, School Copy, Student Copy",
+    notes: "1. Fee must be paid on or before the due date.\n2. A fine will be charged after the due date.\n3. Please keep the student copy for your record.",
+    showZero: false, showConcession: false, recordOnPrint: true, printLang: "en",
+    receiptPrefix: "R-", receiptNext: "1", salaryDays: "30"
+  };
+}
+export const withDefaults = s => ({ ...defaultSettings(), ...(s || {}) });

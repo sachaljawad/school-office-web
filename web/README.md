@@ -4,7 +4,9 @@ A React version of School Office, with Supabase as the database. It covers the c
 
 - **Register and sign in** (Supabase Auth, email and password, optional email confirmation)
 - **Dashboard** with student count, today's attendance, fees collected and outstanding, and a 6-month chart
-- **Students**: add, view, search, edit and delete
+- **Students**: an editable spreadsheet like the original (type in cells, paste from Excel, auto-save) plus a full profile form
+- **Challans**: print fee challans (3 copies per A4 page, optional Urdu labels, late fine, advance credit) and record them in Fees
+- **Payroll**: salary sheet, payslips, printable salary sheet, staff list, advances, and deductions from staff attendance
 - **Attendance**: mark each class day by day
 - **Fees**: add fee records, receive payments, view and delete payments
 - **Import backup**: load all the school's records from a backup file made with the original app
@@ -16,12 +18,12 @@ It lives in the `web/` folder of the School Office repository. **The original ap
 | Requirement | Where |
 |---|---|
 | React JS | `src/`, built with Vite |
-| React Router | `src/App.jsx`: `/login`, `/register`, `/`, `/students`, `/students/new`, `/students/:id`, `/attendance`, `/fees`, `/import`, and a 404 page |
+| React Router | `src/App.jsx`: `/login`, `/register`, `/`, `/students`, `/students/new`, `/students/:id`, `/challans`, `/attendance`, `/fees`, `/payroll`, `/payroll/:tab`, `/import`, and a 404 page |
 | CSS3 | `src/styles.css` (grid, flexbox, media queries, animations) |
 | Fetch API / REST API integration | `src/lib/api.js` and `src/lib/docs.js` call Supabase's REST and Auth APIs with `fetch()` |
 | Database connectivity | Supabase (PostgreSQL), set up by `supabase/course-setup.sql` |
 | User authentication | `src/pages/Auth.jsx`, `src/context/AuthContext.jsx` |
-| CRUD operations | Students (create, read, update, delete), fee records and payments |
+| CRUD operations | Students, fee records and payments, staff, salary sheets, advances |
 | Form validation | Every form: required fields, email, phone, password rules, dates, amounts, duplicate roll numbers and fee months |
 | Navigation routing | React Router with protected pages |
 | Error handling | Error boundary, friendly API errors, offline banner, retry buttons, 404 page |
@@ -91,13 +93,14 @@ Pages sends links like `/students` to the app automatically, so refreshing any p
 
 Records are stored in the same `docs` table, in the same format, as the original app:
 
-- `student`, `feerec` (fee records and payments), `att` (attendance, one record per day and class: `2026-12-08|5`), `settings`, `cfg`, `log`
+- `student`, `feerec` (fee records and payments), `att` (attendance, one record per day and class: `2026-12-08|5`), `settings`, `cfg`, `log`, `plan`
+- `staff`, `payroll` (one record per month: `2026-12`), `advance`, `expense` (salaries and advances paid are also expenses, linked the same way as the original)
 - Editing a record starts from the newest saved copy and changes only the fields shown on screen. Everything else (photos, fee calendar, sibling data, and so on) is kept.
 - Deleting writes a deletion marker, which is how the original app shares deletions between computers.
 - Receipt numbers continue the original app's numbering (`settings.receiptNext`).
 - Actions are written to the change log, so they appear in the original app under **Setup > Change Log**.
 
-This means the school could later point this app at its live database. **Do not do this until this version has every feature the school uses** (challans, exams, payroll, certificates and so on), and always make a backup first.
+This means the school could later point this app at its live database. **Do not do this until this version has every feature the school uses** (exams, finance and expenses, certificates and so on), and always make a backup first.
 
 ## Project structure
 
@@ -116,5 +119,6 @@ web/
     lib/school.js          fee rules, dates, validation helpers
     context/AuthContext.jsx
     components/            layout, error boundary, alerts, pop-ups
-    pages/                 Auth, Dashboard, Students, StudentForm, Attendance, Fees, ImportBackup, NotFound
+    lib/fees.js            this month's fee and challan lines (same rules as the original)
+    pages/                 Auth, Dashboard, Students, StudentForm, Challans, Attendance, Fees, Payroll, ImportBackup, NotFound
 ```
