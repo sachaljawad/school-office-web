@@ -1,5 +1,7 @@
 # School Office: React version
 
+**Live site:** https://school-office-web.msachaljawad.workers.dev/
+
 A React version of School Office, with Supabase as the database. It has every screen of the original app:
 
 - **Dashboard**: today at a glance (attendance, fees, salaries, birthdays), fees due, a 6-month chart, recent activity, backup reminder
@@ -41,7 +43,7 @@ Use a **new** Supabase project for this version, not the school's live one.
 2. Open **SQL Editor > New query**, paste all of `supabase/course-setup.sql` and press **Run**.
 3. Open **Authentication > Sign In / Providers** and make sure **Allow new users to sign up** is **on**.
    - Optional: turn on **Confirm email** to send a verification link when someone registers.
-   - If you turn it on, open **Authentication > URL Configuration** and add your site address (for example `https://school-office-react.pages.dev`) and `http://localhost:5173` under **Redirect URLs**.
+   - If you turn it on, open **Authentication > URL Configuration** and add your site address (for example `https://school-office-web.msachaljawad.workers.dev`) and `http://localhost:5173` under **Redirect URLs**.
 4. Find the **Project URL** and the **publishable key** under **Project Settings > API Keys**. Never use the secret key.
 
 The **first account registered** in the app becomes the owner. Anyone who registers later sees "Waiting for approval" until the owner runs this in the SQL Editor:

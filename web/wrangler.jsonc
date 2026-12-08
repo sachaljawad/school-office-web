@@ -1,7 +1,7 @@
 // Used only if this folder is deployed as a Cloudflare Worker (same way as the live app).
 // "single-page-application" makes links like /students work when the page is refreshed.
 {
-  "name": "school-office-react",
+  "name": "school-office-web",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
