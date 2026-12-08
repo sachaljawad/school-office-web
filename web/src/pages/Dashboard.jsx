@@ -51,7 +51,7 @@ export default function Dashboard() {
         <div className="row">
           <Link className="btn primary" to="/students/new">New admission</Link>
           <Link className="btn" to="/attendance">Mark attendance</Link>
-          <Link className="btn" to="/fees">Receive a fee</Link>
+          <Link className="btn" to="/finance/fees">Receive a fee</Link>
         </div>
       </div>
       <ErrorBox error={error} onRetry={reload} />
@@ -79,7 +79,7 @@ export default function Dashboard() {
           </div>
         </div>
         <div className="card">
-          <div className="card-h"><h2>Fees due</h2><Link className="btn sm" to="/fees">Open fees</Link></div>
+          <div className="card-h"><h2>Fees due</h2><Link className="btn sm" to="/finance/fees">Open fees</Link></div>
           {dueSoon.length === 0 ? <p className="empty">No unpaid fees. Well done!</p> : (
             <table className="list">
               <tbody>

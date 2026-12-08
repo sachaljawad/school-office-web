@@ -1,11 +1,11 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedLayout } from "./components/Layout.jsx";
 import { Login, Register, Pending } from "./pages/Auth.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Students from "./pages/Students.jsx";
 import StudentForm from "./pages/StudentForm.jsx";
 import Attendance from "./pages/Attendance.jsx";
-import Fees from "./pages/Fees.jsx";
+import Finance from "./pages/Finance.jsx";
 import Challans from "./pages/Challans.jsx";
 import Payroll from "./pages/Payroll.jsx";
 import Setup from "./pages/Setup.jsx";
@@ -26,7 +26,9 @@ export default function App() {
         <Route path="students/:id" element={<StudentForm />} />
         <Route path="attendance" element={<Attendance />} />
         <Route path="challans" element={<Challans />} />
-        <Route path="fees" element={<PinGate what="Fees"><Fees /></PinGate>} />
+        <Route path="fees" element={<Navigate to="/finance/fees" replace />} />
+        <Route path="finance" element={<PinGate what="Finance"><Finance /></PinGate>} />
+        <Route path="finance/:tab" element={<PinGate what="Finance"><Finance /></PinGate>} />
         <Route path="payroll" element={<PinGate what="Payroll"><Payroll /></PinGate>} />
         <Route path="payroll/:tab" element={<PinGate what="Payroll"><Payroll /></PinGate>} />
         <Route path="setup" element={<Setup />} />
